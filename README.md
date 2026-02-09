@@ -1,45 +1,83 @@
-x# MatEverything
+# MatEverything
 
-A Gradio demo framework for video and image processing applications.
+Interactive video matting application for high-quality alpha matte generation.
 
-![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
-![Gradio](https://img.shields.io/badge/Gradio-5.0+-orange.svg)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
+![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
+![Gradio](https://img.shields.io/badge/Gradio-6.0+-orange.svg)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.5+-red.svg)
 
 ## Overview
 
-MatEverything provides a ready-to-use template for building interactive ML demos with:
+### Features
 
-- **Image Processing** — Upload and process images with customizable effects
-- **Video Processing** — Frame-by-frame video analysis and processing
-- **Interactive Editor** — Click-to-select mask creation
-- **Gallery** — Showcase your model's capabilities
+- Click-based multi-object segmentation
+- Real-time mask preview with colored overlays
+- Support for multiple objects in a single mask
+- High-quality alpha matte generation with fine details (hair, edges)
+- Foreground extraction with customizable background colors
 
-## Quick Start
+## Installation
 
-### Installation
+### Prerequisites
+
+- Python 3.11+
+- PyTorch 2.5+
+- CUDA (recommended for GPU acceleration)
+
+### Install Dependencies
 
 ```bash
 # Clone the repository
 git clone https://github.com/yourusername/mateverything.git
 cd mateverything
 
-# Install dependencies
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Install requirements
 pip install -r requirements.txt
 
-# Launch the demo
+# Install MatAnyone (separately to skip problematic cchardet dependency)
+pip install --no-deps git+https://github.com/pq-yang/MatAnyone.git
+```
+
+### Alternative: Use Install Script
+
+```bash
+chmod +x install.sh
+bash install.sh
+```
+
+## Usage
+
+### Start the Application
+
+```bash
 python app.py
 ```
 
-The demo will be available at `http://localhost:7860`
+The application will be available at `http://localhost:7861`
 
-### Share Publicly
+### Workflow
 
-To create a public shareable link:
+1. **Upload Video** — Load your video file
+2. **Select Frame** — Use the slider to choose a reference frame
+3. **Segment Objects** — Click to add points:
+   - **Positive (green +)** — Areas to include
+   - **Negative (red -)** — Areas to exclude
+4. **Add Object** — Confirm the current selection and add to mask
+5. **Repeat** — Segment additional objects as needed
+6. **Run Matting** — Process video with MatAnyone for high-quality output
 
-```python
-demo.launch(share=True)
-```
+### Multi-Object Support
+
+Segment multiple objects by:
+1. Clicking to segment first object
+2. Clicking **+ Add Object** to confirm
+3. Clicking to segment next object
+4. Repeating until all objects are added
+5. Running video matting on combined mask
 
 ## Project Structure
 
@@ -47,96 +85,38 @@ demo.launch(share=True)
 mateverything/
 ├── app.py              # Main Gradio application
 ├── requirements.txt    # Python dependencies
-├── README.md           # This file
-├── inputs/
-│   ├── video/          # Input video files
-│   └── mask/           # Input mask files
+├── install.sh          # Installation script
+├── constraints.txt     # Pip constraints
+├── inputs/             # Input files
 ├── outputs/            # Processing results
-├── assets/             # UI assets (logos, icons)
-└── examples/           # Example images for gallery
+└── README.md           # This file
 ```
 
-## Customization
+## Output
 
-### Adding Your Models
+The application generates two outputs:
 
-1. Create a `models/` directory
-2. Add your model files and weights
-3. Update the processing functions in `app.py`:
+- **Foreground Video** — Extracted subject on colored background (green, blue, red, white, or black)
+- **Alpha Matte Video** — Grayscale mask showing transparency (white = foreground, black = background)
 
-```python
-def process_image_with_mask(input_image, mask_image, processing_mode, intensity):
-    """Replace this with your model inference."""
-    # Load your model
-    # model = YourModel.load("models/your_model.pth")
-    
-    # Run inference
-    # result = model.predict(input_image, mask_image)
-    
-    return result, "Processing complete"
+## Requirements
+
+Core dependencies:
+- `gradio>=6.0.0` — Web UI framework
+- `torch>=2.5.1` — PyTorch
+- `torchvision>=0.20.1` — Vision utilities
+- `sam-2` — Segment Anything Model 2
+- `matanyone` — Video matting model
+- `kornia`, `einops`, `av` — Additional dependencies
+
+See `requirements.txt` for the complete list.
+
+## Troubleshooting
+
+### cchardet Build Error
+
+If you encounter cchardet build errors on macOS/Python 3.11+:
+```bash
+pip install faust-cchardet
+pip install --no-deps git+https://github.com/pq-yang/MatAnyone.git
 ```
-
-### Customizing the UI
-
-Modify the CSS variables in `CUSTOM_CSS`:
-
-```css
-:root {
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-```
-
-## Usage
-
-### Image Processing
-
-1. Upload an image in the **Image Processing** tab
-2. Optionally upload a mask
-3. Select a processing mode
-4. Adjust intensity
-5. Click **Process Image**
-
-### Video Processing
-
-1. Upload a video in the **Video Processing** tab
-2. Click **Extract First Frame** to get the reference frame
-3. Create or upload a mask
-4. Click **Process Video**
-
-### Interactive Editor
-
-1. Go to the **Interactive Editor** tab
-2. Upload an image
-3. Draw/sketch on the image to create masks
-4. Click **Generate Mask**
-5. Apply the mask to your processing pipeline
-
-## API Reference
-
-### Main Functions
-
-| Function | Description |
-|----------|-------------|
-| `process_image_with_mask()` | Process single images with optional masks |
-| `process_video_placeholder()` | Process video files frame by frame |
-| `extract_first_frame()` | Extract the first frame from video |
-| `create_mask_from_points()` | Generate masks from user interactions |
-
-## Dependencies
-
-- `gradio>=5.0.0` — Web UI framework
-- `numpy>=1.24.0` — Numerical operations
-- `pillow>=10.0.0` — Image processing
-- `opencv-python>=4.8.0` — Video processing
-- `ffmpeg-python>=0.2.0` — Video encoding
-
-## Acknowledgements
-
-- Structure inspired by [MatAnyone](https://github.com/pq-yang/MatAnyone)
-- Built with [Gradio](https://gradio.app)
-
-## License
-
-This project is licensed under the MIT License.
