@@ -1,0 +1,2 @@
+# Exclude cchardet - use faust-cchardet instead
+cchardet @ git+https://github.com/void/empty.git ; python_version == "0.0"
